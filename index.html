@@ -89,6 +89,31 @@
       .vp-flip, .vp-face, .vp-hint { transition-duration: 0.01s; }
     }
 
+    /* Subtle light pill for scroll hints (Hero + About) */
+    .scroll-pill {
+      display: inline-flex; align-items: center; gap: 0.5rem;
+      padding: 6px 14px; border-radius: 9999px;
+      font-size: 10px; font-weight: 600; letter-spacing: 0.18em; text-transform: uppercase; white-space: nowrap;
+      color: rgba(255, 255, 255, 0.82);
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+    }
+    @media (min-width: 768px) { .scroll-pill { font-size: 11px; } }
+    /* Hero variant: same light pill as the "Tap to flip" hint, readable over the silver laptop */
+    .scroll-pill--light {
+      color: #525252;
+      background: rgba(255, 255, 255, 0.72);
+      border-color: rgba(0, 0, 0, 0.06);
+      box-shadow: 0 4px 14px -6px rgba(0, 0, 0, 0.25);
+    }
+    /* Trackpad/mouse wording by default; touch screens get touch wording */
+    .hint-touch { display: none; }
+    @media (hover: none) and (pointer: coarse) {
+      .hint-desktop { display: none; }
+      .hint-touch { display: inline; }
+    }
+
     ::selection {
       background: #000;
       color: #fff;
@@ -108,6 +133,32 @@
     #exp-horizontal-stage {
       will-change: transform;
       transform: translate3d(0, 0, 0);
+      /* If a chapter is ever taller than the viewport, keep its top (date / role pills) visible */
+      align-items: safe center;
+    }
+    /* Role titles: same sizes as before (4xl / 6xl / 7xl / 8xl), but they shrink on short
+       viewports so the chapter never overflows and clips its labels */
+    .exp-role { font-size: clamp(1.75rem, calc((100vh - 500px) / 1.85), 2.25rem); font-size: clamp(1.75rem, calc((100dvh - 500px) / 1.85), 2.25rem); }
+    @media (min-width: 640px) {
+      .exp-role { font-size: clamp(2.25rem, calc((100vh - 420px) / 1.85), 3.75rem); font-size: clamp(2.25rem, calc((100dvh - 420px) / 1.85), 3.75rem); }
+    }
+    @media (min-width: 768px) {
+      .exp-role { font-size: clamp(2.5rem, calc((100vh - 420px) / 1.85), 4.5rem); font-size: clamp(2.5rem, calc((100dvh - 420px) / 1.85), 4.5rem); }
+    }
+    @media (min-width: 1024px) {
+      .exp-role { font-size: clamp(2.75rem, calc((100vh - 400px) / 1.85), 6rem); font-size: clamp(2.75rem, calc((100dvh - 400px) / 1.85), 6rem); }
+    }
+    /* Very short viewports (landscape phones, small phones): tighten chapter spacing so it fits */
+    @media (max-height: 620px) {
+      .exp-panel .relative.z-10 > .mb-4 { margin-bottom: 0.5rem; }
+      .exp-panel .exp-role { margin-bottom: 0.5rem; }
+      .exp-panel p { font-size: 0.875rem; line-height: 1.45; margin-bottom: 0.75rem; }
+      .exp-panel .grid { padding-top: 0.75rem; gap: 0.6rem; margin-bottom: 0; }
+      .exp-panel .grid > div > div:last-child { font-size: 0.75rem; line-height: 1.35; }
+    }
+    @media (max-height: 440px) {
+      .exp-role { font-size: 1.75rem; }
+      .exp-panel h2 { font-size: 2.75rem; margin-bottom: 1rem; }
     }
     .exp-panel {
       will-change: transform, opacity;
@@ -384,20 +435,23 @@
     .lp-lip::after{content:"";position:absolute;left:50%;top:0;width:13em;height:.55em;margin-left:-6.5em;border-radius:0 0 .6em .6em;
       background:linear-gradient(180deg,#7d8187,#b3b7bc)}
 
-    /* Choreography */
-    .lp-go .lp-curtain{animation:lp-out 2.4s cubic-bezier(.4,0,.2,1) both}
+    /* Choreography (compressed so every delay stays at or under 2s; loops wrap at zero opacity
+       or alternate, so they repeat without a visible jump) */
+    .lp-go .lp-curtain{animation:lp-out 1.4s cubic-bezier(.4,0,.2,1) both}
     .lp-go .lp-motes i{animation:lp-mote var(--d) linear var(--dl) infinite}
-    .lp-go .lp-ambient{animation:lp-fadeIn 2.6s ease-out 4.2s both}
-    .lp-go .lp-ambient .lp-curve{animation:lp-draw 3.2s cubic-bezier(.65,0,.35,1) 4.4s both}
-    .lp-go .lp-appear{animation:lp-fadeIn 1.6s cubic-bezier(.2,.8,.2,1) .3s both}
-    .lp-go .lp-rig{animation:lp-rigIn 4s .3s both}
-    .lp-go .lp-lid{animation:lp-lidOpen 4s .3s both}
-    .lp-go .lp-shadow{animation:lp-fadeIn 2.4s cubic-bezier(.3,0,.2,1) 1.4s both}
-    .lp-go .lp-lit{animation:lp-boot 1.1s cubic-bezier(.7,0,.2,1) 2.9s both}
-    .lp-go .lp-deck-glow{animation:lp-fadeIn 1.2s ease-out 3.4s both}
-    .lp-go .lp-sweep{animation:lp-sweep 10s cubic-bezier(.5,0,.3,1) 4.6s infinite}
-    .lp-go .lp-float{animation:lp-float 6.5s ease-in-out 4.3s infinite alternate}
-    .lp-go .lp-shadow .lp-core{animation:lp-breathe 6.5s ease-in-out 4.3s infinite alternate}
+    .lp-go .lp-ambient{animation:lp-fadeIn 1.6s ease-out 1.8s both}
+    .lp-go .lp-ambient .lp-curve{animation:lp-draw 2.4s cubic-bezier(.65,0,.35,1) 1.9s both}
+    .lp-go .lp-appear{animation:lp-fadeIn 1s cubic-bezier(.2,.8,.2,1) .1s both}
+    .lp-go .lp-rig{animation:lp-rigIn 2.4s .1s both}
+    .lp-go .lp-lid{animation:lp-lidOpen 2.4s .1s both}
+    .lp-go .lp-shadow{animation:lp-fadeIn 1.4s cubic-bezier(.3,0,.2,1) .6s both}
+    .lp-go .lp-lit{animation:lp-boot .8s cubic-bezier(.7,0,.2,1) 1.2s both}
+    .lp-go .lp-deck-glow{animation:lp-fadeIn .9s ease-out 1.5s both}
+    .lp-go .lp-sweep{animation:lp-sweep 10s cubic-bezier(.5,0,.3,1) 2s infinite}
+    .lp-go .lp-float{animation:lp-float 6.5s ease-in-out 2s infinite alternate}
+    .lp-go .lp-shadow .lp-core{animation:lp-breathe 6.5s ease-in-out 2s infinite alternate}
+    /* Composite the moving layers on the GPU so the loops don't repaint every frame */
+    .lp-go .lp-motes i,.lp-go .lp-sweep{will-change:transform,opacity}
 
     @keyframes lp-draw{to{stroke-dashoffset:0}}
     @keyframes lp-out{to{opacity:0}}
@@ -451,17 +505,17 @@
   <!-- BEGIN: Navigation Header -->
   <header class="relative z-40 bg-[#FAFAFA] transition-all duration-300 w-full py-5 px-6 md:px-14 max-w-[1400px] mx-auto flex items-center justify-between" data-purpose="site-navigation">
     <!-- Brand Wordmark -->
-    <a class="group text-[11px] font-medium tracking-[0.18em] uppercase text-neutral-500 hover:text-black transition-colors flex items-center whitespace-nowrap" href="#home">
+    <a class="group text-[13px] sm:text-sm md:text-[15px] font-bold tracking-[0.16em] uppercase text-neutral-900 hover:text-black transition-colors flex items-center whitespace-nowrap" href="#home">
       <span>Saumya Mishra</span>
-      <span class="inline-block w-1 h-1 bg-neutral-400 group-hover:bg-black rounded-full ml-1.5 transition-transform group-hover:scale-150 duration-200"></span>
+      <span class="inline-block w-1.5 h-1.5 bg-neutral-900 group-hover:bg-black rounded-full ml-2 transition-transform group-hover:scale-150 duration-200"></span>
     </a>
 
-    <!-- Center Navigation Links (Pill with no unwanted wrapping) -->
-    <nav class="hidden md:flex lg:absolute lg:left-1/2 lg:top-1/2 lg:-translate-x-1/2 lg:-translate-y-1/2 items-center gap-1 p-1 bg-white/95 border border-[#E2E2E2] rounded-full shadow-sm text-xs font-semibold tracking-wider text-neutral-600">
+    <!-- Center Navigation Links (Pill with no unwanted wrapping). Tablets use the hamburger drawer: the pill doesn't fit beside the wordmark below 1024px. -->
+    <nav class="hidden lg:flex lg:absolute lg:left-1/2 lg:top-1/2 lg:-translate-x-1/2 lg:-translate-y-1/2 items-center gap-1 p-1 bg-white/95 border border-[#E2E2E2] rounded-full shadow-sm text-xs font-semibold tracking-wider text-neutral-600">
       <a id="nav-home" class="nav-link px-4 py-2 rounded-full border border-neutral-300 text-black hover:border-black transition whitespace-nowrap" href="#home">HOME</a>
       <a id="nav-about" class="nav-link px-4 py-2 rounded-full border border-transparent hover:border-neutral-200 hover:text-black transition whitespace-nowrap" href="#about">ABOUT ME</a>
       <a id="nav-experience" class="nav-link px-4 py-2 rounded-full border border-transparent hover:border-neutral-200 hover:text-black transition whitespace-nowrap" href="#experience">EXPERIENCE</a>
-      <a id="nav-projects" class="nav-link px-4 py-2 rounded-full border border-transparent hover:border-neutral-200 hover:text-black transition whitespace-nowrap" href="#projects">PROJECTS</a>
+      <a id="nav-projects" class="nav-link px-4 py-2 rounded-full border border-transparent hover:border-neutral-200 hover:text-black transition whitespace-nowrap" href="#landing-pages">PROJECTS</a>
       <a id="nav-case-studies" class="nav-link px-4 py-2 rounded-full border border-transparent hover:border-neutral-200 hover:text-black transition whitespace-nowrap" href="#case-studies">CASE STUDIES</a>
     </nav>
 
@@ -473,7 +527,7 @@
       </a>
 
       <!-- Mobile Hamburger Button -->
-      <button id="mobile-menu-btn" onclick="toggleMobileMenu()" aria-label="Open Menu" class="md:hidden w-8 h-8 rounded-full flex items-center justify-center hover:bg-neutral-100 transition text-neutral-700 ml-1">
+      <button id="mobile-menu-btn" onclick="toggleMobileMenu()" aria-label="Open Menu" class="lg:hidden w-8 h-8 rounded-full flex items-center justify-center hover:bg-neutral-100 transition text-neutral-700 ml-1">
         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="4" x2="20" y1="7" y2="7"></line><line x1="4" x2="20" y1="12" y2="12"></line><line x1="4" x2="20" y1="17" y2="17"></line></svg>
       </button>
     </div>
@@ -493,7 +547,7 @@
           <a onclick="toggleMobileMenu()" href="#home" class="py-2 border-b border-neutral-100 hover:text-neutral-500">HOME</a>
           <a onclick="toggleMobileMenu()" href="#about" class="py-2 border-b border-neutral-100 hover:text-neutral-500">ABOUT ME</a>
           <a onclick="toggleMobileMenu()" href="#experience" class="py-2 border-b border-neutral-100 hover:text-neutral-500">EXPERIENCE</a>
-          <a onclick="toggleMobileMenu()" href="#projects" class="py-2 border-b border-neutral-100 hover:text-neutral-500">PROJECTS</a>
+          <a onclick="toggleMobileMenu()" href="#landing-pages" class="py-2 border-b border-neutral-100 hover:text-neutral-500">PROJECTS</a>
           <a onclick="toggleMobileMenu()" href="#case-studies" class="py-2 border-b border-neutral-100 hover:text-neutral-500">CASE STUDIES</a>
           <a onclick="toggleMobileMenu()" href="mailto:saumyaaam@gmail.com" class="py-2 text-black hover:underline">CONTACT</a>
         </nav>
@@ -525,7 +579,7 @@
 
     <!-- Big Title Header (over the laptop screen) -->
     <div class="lp-title-layer px-6 text-center select-none">
-      <h1 id="hero-title" class="lp-hero-text text-[9.5vw] md:text-[8rem] lg:text-[9.5rem] font-extrabold uppercase leading-[0.85] tracking-tight">
+      <h1 id="hero-title" class="lp-hero-text text-[9.5vw] md:text-[min(8rem,15vw)] lg:text-[9.5rem] font-extrabold uppercase leading-[0.85] tracking-tight">
         <span class="block">
           <span class="text-[#121212]">EXPLORE MY</span>
         </span>
@@ -567,6 +621,14 @@
           </div>
         </div>
       </div>
+    </div>
+
+    <!-- Scroll hint pill (fades in with the title) -->
+    <div class="absolute left-0 right-0 bottom-5 md:bottom-8 z-10 flex justify-center px-6 pointer-events-none">
+      <span class="scroll-pill scroll-pill--light lp-hero-text">
+        <span class="hint-desktop">Scroll down with two fingers</span>
+        <span class="hint-touch">Swipe up to scroll down</span>
+      </span>
     </div>
 
     <div class="lp-curtain" aria-hidden="true"></div>
@@ -679,12 +741,12 @@
         if (started) return; started = true;
         requestAnimationFrame(function () {
           hero.classList.add('lp-go');
-          setTimeout(loop, 4200);
-          setTimeout(reveal, 4600); // fallback if animationend never fires
+          setTimeout(loop, 1800);
+          setTimeout(reveal, 1600); // the lid is open by now; don't wait for its settle to finish
         });
       }
       if (document.readyState === 'complete') start();
-      else { window.addEventListener('load', start); setTimeout(start, 900); }
+      else { window.addEventListener('load', start); setTimeout(start, 300); }
     })();
   </script>
   <!-- END: Hero Section -->
@@ -750,13 +812,13 @@
                 </div>
 
                 <!-- Center Zone: COMPLETELY OPEN & EMPTY - 100% unobscured view of artwork -->
-                <div class="flex-1 pointer-events-none min-h-[140px] md:min-h-[200px]"></div>
+                <div class="flex-1 pointer-events-none min-h-4"></div>
 
                 <!-- Bottom Perimeter: Disciplines, About Summary & Monochrome CTAs -->
                 <div class="pt-3 border-t border-white/10 flex flex-col md:flex-row md:items-end justify-between gap-4">
                   <!-- About Me Summary & Disciplines -->
                   <div class="max-w-xl space-y-2">
-                    <div class="flex items-center gap-2.5">
+                    <div class="flex flex-wrap items-center gap-x-2.5 gap-y-2">
                       <span class="text-[10px] font-bold tracking-widest uppercase text-neutral-300">DISCIPLINE &amp; CRAFT</span>
                       <div class="h-px bg-white/15 w-6"></div>
                       <span class="text-[10px] font-mono tracking-widest uppercase text-neutral-200 px-2.5 py-1 rounded-full bg-black/45 backdrop-blur-sm shadow-[0_2px_10px_rgba(0,0,0,0.45)] [text-shadow:0_1px_4px_rgba(0,0,0,0.6)]">UI/UX &bull; FIGMA &bull; AI-ASSISTED DEVELOPMENT &bull; PRODUCT DESIGN</span>
@@ -788,18 +850,20 @@
             </h2>
           </div>
 
-          <!-- Reveal hint: sits just below the closed card, fades out as the card expands (scroll-expand-media.js) -->
-          <div class="absolute left-0 right-0 top-[calc(50%+196px)] md:top-[calc(50%+216px)] z-10 flex justify-center pointer-events-none">
-            <p id="sem-scroll-prompt" class="text-neutral-400 font-medium text-[10px] md:text-[11px] tracking-widest uppercase transition-none drop-shadow">
-              Scroll with two fingers to reveal
-            </p>
-          </div>
-
         </div>
+      </div>
+
+      <!-- Reveal hint: pinned to the top of the section, fades out as the card expands (scroll-expand-media.js) -->
+      <div class="absolute left-0 right-0 top-6 md:top-10 z-20 flex justify-center px-6 pointer-events-none">
+        <p id="sem-scroll-prompt" class="scroll-pill transition-none">
+          <span class="hint-desktop">Scroll with two fingers to reveal</span>
+          <span class="hint-touch">Swipe up to reveal</span>
+        </p>
       </div>
     </div>
   </section>
   <!-- END: About Section (ScrollExpandMedia Component) -->
+
 
   <!-- BEGIN: Experience Section ("Where I've Been" — Horizontal Cinematic Installation) -->
   <section
@@ -832,14 +896,14 @@
 
       <!-- Top Minimalist Editorial HUD Bar -->
       <header class="relative z-30 w-full px-6 md:px-14 pt-6 pb-4 flex items-center justify-between border-b border-white/[0.08] backdrop-blur-md bg-[#070709]/80">
-        <div class="flex items-center gap-4">
-          <span id="exp-hud-phase" class="text-[11px] font-semibold tracking-widest uppercase text-neutral-400">
+        <div class="flex items-center gap-4 min-w-0">
+          <span id="exp-hud-phase" class="text-[10px] sm:text-[11px] font-semibold tracking-widest uppercase text-neutral-400 truncate">
             ORIGIN &amp; FOUNDATIONS
           </span>
         </div>
 
         <!-- Progress Tracker Bar (Top Hairline) -->
-        <div class="flex items-center gap-3">
+        <div class="flex items-center gap-3 shrink-0 pl-4">
           <div class="w-24 sm:w-36 h-[2px] bg-white/10 rounded-full overflow-hidden">
             <div id="exp-hud-progress" class="h-full bg-white transition-all duration-75 w-0"></div>
           </div>
@@ -880,31 +944,31 @@
 
             <div class="relative z-10 max-w-4xl">
               <!-- Eyebrow & Date -->
-              <div class="flex items-center gap-4 mb-4">
-                <span class="text-xs font-semibold tracking-widest uppercase text-neutral-400">
+              <div class="flex flex-wrap items-center gap-x-4 gap-y-2 mb-4">
+                <span class="text-xs font-semibold tracking-widest uppercase text-neutral-400 whitespace-nowrap">
                   2026 — PRESENT
                 </span>
-                <span class="h-[1px] w-12 bg-white/20"></span>
-                <span class="text-xs font-bold tracking-widest uppercase text-white">
+                <span class="h-[1px] w-12 bg-white/20 shrink-0"></span>
+                <span class="text-xs font-bold tracking-widest uppercase text-white whitespace-nowrap">
                   PROFESSIONAL <span class="text-neutral-500 mx-1.5">&bull;</span> RAISN AI
                 </span>
-                <span class="hidden sm:inline-flex items-center px-2.5 py-0.5 rounded-full border border-white/20 text-[10px] font-semibold uppercase text-neutral-300">
+                <span class="inline-flex items-center px-2.5 py-1 rounded-full border border-white/20 text-[10px] leading-none font-semibold tracking-wider uppercase text-neutral-300 whitespace-nowrap">
                   COMMERCIAL
                 </span>
               </div>
 
               <!-- Oversized Typographic Role Title -->
-              <h3 class="text-4xl sm:text-6xl md:text-7xl lg:text-8xl font-black uppercase tracking-tight text-white leading-[0.92] mb-6">
+              <h3 class="exp-role font-black uppercase tracking-tight text-white leading-[0.92] mb-4 sm:mb-6">
                 UI UX<br>DESIGNER
               </h3>
 
               <!-- Narrative Summary -->
-              <p class="text-sm sm:text-base md:text-lg text-neutral-300 leading-relaxed max-w-2xl mb-8">
+              <p class="text-sm sm:text-base md:text-lg text-neutral-300 leading-relaxed max-w-2xl mb-5 sm:mb-8">
                 Working on real-world digital products in AI space, designing intuitive dashboards, web apps, and website experiences.
               </p>
 
               <!-- Milestone Specifications (Hairline Grid) -->
-              <div class="grid grid-cols-1 sm:grid-cols-3 gap-6 pt-6 border-t border-white/10 max-w-3xl mb-8">
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-6 pt-4 sm:pt-6 border-t border-white/10 max-w-3xl sm:mb-8">
                 <div>
                   <div class="text-[10px] font-bold text-neutral-400 uppercase tracking-widest mb-1.5">AI PRODUCT DESIGN</div>
                   <div class="text-xs sm:text-sm text-neutral-200 font-medium leading-snug">Designed dashboards and applications for AI-powered products.</div>
@@ -933,31 +997,31 @@
 
             <div class="relative z-10 max-w-4xl">
               <!-- Eyebrow & Date -->
-              <div class="flex items-center gap-4 mb-4">
-                <span class="text-xs font-semibold tracking-widest uppercase text-neutral-400">
+              <div class="flex flex-wrap items-center gap-x-4 gap-y-2 mb-4">
+                <span class="text-xs font-semibold tracking-widest uppercase text-neutral-400 whitespace-nowrap">
                   2024 — 2025
                 </span>
-                <span class="h-[1px] w-12 bg-white/20"></span>
-                <span class="text-xs font-bold tracking-widest uppercase text-white">
+                <span class="h-[1px] w-12 bg-white/20 shrink-0"></span>
+                <span class="text-xs font-bold tracking-widest uppercase text-white whitespace-nowrap">
                   FREELANCE / INDEPENDENT
                 </span>
-                <span class="hidden sm:inline-flex items-center px-2.5 py-0.5 rounded-full border border-white/20 text-[10px] font-semibold uppercase text-neutral-300">
+                <span class="inline-flex items-center px-2.5 py-1 rounded-full border border-white/20 text-[10px] leading-none font-semibold tracking-wider uppercase text-neutral-300 whitespace-nowrap">
                   COMMERCIAL
                 </span>
               </div>
 
               <!-- Oversized Typographic Role Title -->
-              <h3 class="text-4xl sm:text-6xl md:text-7xl lg:text-8xl font-black uppercase tracking-tight text-white leading-[0.92] mb-6">
+              <h3 class="exp-role font-black uppercase tracking-tight text-white leading-[0.92] mb-4 sm:mb-6">
                 SOCIAL MEDIA<br>MANAGER
               </h3>
 
               <!-- Narrative Summary -->
-              <p class="text-sm sm:text-base md:text-lg text-neutral-300 leading-relaxed max-w-2xl mb-8">
+              <p class="text-sm sm:text-base md:text-lg text-neutral-300 leading-relaxed max-w-2xl mb-5 sm:mb-8">
                 Created engaging visual content and social media graphics to strengthen TCET Open Source’s digital presence.
               </p>
 
               <!-- Milestone Specifications (Hairline Grid) -->
-              <div class="grid grid-cols-1 sm:grid-cols-3 gap-6 pt-6 border-t border-white/10 max-w-3xl mb-8">
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-6 pt-4 sm:pt-6 border-t border-white/10 max-w-3xl sm:mb-8">
                 <div>
                   <div class="text-[10px] font-bold text-neutral-400 uppercase tracking-widest mb-1.5">VISUAL CONTENT CREATION</div>
                   <div class="text-xs sm:text-sm text-neutral-200 font-medium leading-snug">Designed creative social media graphics.</div>
@@ -986,28 +1050,28 @@
 
             <div class="relative z-10 max-w-4xl">
               <!-- Eyebrow & Date -->
-              <div class="flex items-center gap-4 mb-4">
-                <span class="text-xs font-semibold tracking-widest uppercase text-neutral-400">
+              <div class="flex flex-wrap items-center gap-x-4 gap-y-2 mb-4">
+                <span class="text-xs font-semibold tracking-widest uppercase text-neutral-400 whitespace-nowrap">
                   2023 — 2024
                 </span>
-                <span class="h-[1px] w-12 bg-white/20"></span>
-                <span class="text-xs font-bold tracking-widest uppercase text-white">
+                <span class="h-[1px] w-12 bg-white/20 shrink-0"></span>
+                <span class="text-xs font-bold tracking-widest uppercase text-white whitespace-nowrap">
                   SELF-DIRECTED LEARNING / FREELANCE
                 </span>
               </div>
 
               <!-- Oversized Typographic Role Title -->
-              <h3 class="text-4xl sm:text-6xl md:text-7xl lg:text-8xl font-black uppercase tracking-tight text-white leading-[0.92] mb-6">
+              <h3 class="exp-role font-black uppercase tracking-tight text-white leading-[0.92] mb-4 sm:mb-6">
                 DIGITAL<br>COMMUNICATIONS
               </h3>
 
               <!-- Narrative Summary -->
-              <p class="text-sm sm:text-base md:text-lg text-neutral-300 leading-relaxed max-w-2xl mb-8">
+              <p class="text-sm sm:text-base md:text-lg text-neutral-300 leading-relaxed max-w-2xl mb-5 sm:mb-8">
                 Led digital communications and visual design initiatives, taking primary ownership of the club’s website design.
               </p>
 
               <!-- Milestone Specifications (Hairline Grid) -->
-              <div class="grid grid-cols-1 sm:grid-cols-3 gap-6 pt-6 border-t border-white/10 max-w-3xl mb-8">
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-6 pt-4 sm:pt-6 border-t border-white/10 max-w-3xl sm:mb-8">
                 <div>
                   <div class="text-[10px] font-bold text-neutral-400 uppercase tracking-widest mb-1.5">MILESTONE 01 — AWARD-WINNING WEBSITE</div>
                   <div class="text-xs sm:text-sm text-neutral-200 font-medium leading-snug">Led the design of the RCTCET website, which received the Best Website Award for 2023–24.</div>
@@ -1030,24 +1094,24 @@
       <!-- Bottom Minimalist Editorial Navigation & Spatial Status Bar -->
       <footer class="relative z-30 w-full px-6 md:px-14 py-4 flex items-center justify-between border-t border-white/[0.08] backdrop-blur-md bg-[#070709]/80">
         <!-- Interactive Navigation Markers -->
-        <div class="flex items-center gap-2 sm:gap-4">
+        <div class="flex flex-wrap items-center gap-2 sm:gap-4">
           <button
             type="button"
-            class="exp-jump-btn text-[11px] font-bold tracking-widest uppercase px-3 py-1 rounded-md border border-white/5 text-neutral-500 hover:text-white transition-all hover:border-white/20"
+            class="exp-jump-btn text-[10px] sm:text-[11px] font-bold tracking-wider sm:tracking-widest uppercase px-2 sm:px-3 py-1 rounded-md border border-white/5 text-neutral-500 hover:text-white transition-all hover:border-white/20"
             data-exp-target="1"
           >
             PROFESSIONAL
           </button>
           <button
             type="button"
-            class="exp-jump-btn text-[11px] font-bold tracking-widest uppercase px-3 py-1 rounded-md border border-white/5 text-neutral-500 hover:text-white transition-all hover:border-white/20"
+            class="exp-jump-btn text-[10px] sm:text-[11px] font-bold tracking-wider sm:tracking-widest uppercase px-2 sm:px-3 py-1 rounded-md border border-white/5 text-neutral-500 hover:text-white transition-all hover:border-white/20"
             data-exp-target="2"
           >
             FREELANCE
           </button>
           <button
             type="button"
-            class="exp-jump-btn text-[11px] font-bold tracking-widest uppercase px-3 py-1 rounded-md border border-white/5 text-neutral-500 hover:text-white transition-all hover:border-white/20"
+            class="exp-jump-btn text-[10px] sm:text-[11px] font-bold tracking-wider sm:tracking-widest uppercase px-2 sm:px-3 py-1 rounded-md border border-white/5 text-neutral-500 hover:text-white transition-all hover:border-white/20"
             data-exp-target="3"
           >
             LEARNING
@@ -1059,7 +1123,8 @@
   <!-- END: Experience Section -->
 
   <!-- BEGIN: Visual Playground (Explorations) Section -->
-  <section class="relative w-full min-h-[300vh] overflow-hidden" data-purpose="visual-playground" id="projects">
+  <!-- Temporarily disabled: remove the `hidden` attribute (and restore the GSAP scripts near the end of <body>) to bring it back -->
+  <section hidden class="relative w-full min-h-[300vh] overflow-hidden" data-purpose="visual-playground" id="projects">
     <!-- Layer 1: Pinned Center (z-10) -->
     <div id="vp-pin" class="relative z-10 h-screen w-full flex flex-col items-center justify-center text-center px-6">
       <span class="text-[10px] md:text-xs font-bold tracking-widest uppercase text-neutral-500 mb-6">EXPLORATIONS</span>
@@ -1159,6 +1224,7 @@
 
   <!-- END: Visual Playground (Explorations) Section -->
 
+
   <!-- BEGIN: Project Highlights (Sticky Stacking Cards) Section -->
   <section class="ps-section w-full" data-purpose="landing-pages-featured-projects" id="landing-pages">
     <div class="max-w-[1400px] mx-auto px-6 md:px-14 py-16">
@@ -1240,8 +1306,9 @@
             '</div>' +
             '<div class="flex-1 min-w-0">' +
               '<h3 class="text-[15px] md:text-xl font-medium tracking-[-0.01em] leading-snug text-neutral-900">' + esc(c.title) + '</h3>' +
+              (meta ? '<div class="sm:hidden mt-1 text-[10px] font-semibold tracking-widest uppercase text-neutral-500">' + meta + '</div>' : '') +
             '</div>' +
-            (meta ? '<div class="shrink-0 text-right text-[10px] md:text-[11px] font-semibold tracking-widest uppercase text-neutral-500">' + meta + '</div>' : '') +
+            (meta ? '<div class="hidden sm:block shrink-0 text-right text-[10px] md:text-[11px] font-semibold tracking-widest uppercase text-neutral-500">' + meta + '</div>' : '') +
             '<span class="circle-btn hidden sm:inline-flex w-12 h-12 shrink-0 mr-2" aria-hidden="true">' +
               '<svg class="w-4 h-4 text-neutral-800 -rotate-45" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M14 5l7 7m0 0l-7 7m7-7H3" stroke-linecap="round" stroke-linejoin="round"></path></svg>' +
             '</span>' +
@@ -1456,16 +1523,20 @@
     }
   </script>
 
-  <!-- Visual Playground: GSAP pin + parallax columns + flip cards -->
+  <!-- Visual Playground: GSAP pin + parallax columns + flip cards.
+       GSAP is only used by the Explorations section, which is temporarily disabled; restore these
+       two tags along with the section so the page doesn't download blocking scripts it won't use. -->
+  <!--
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+  -->
   <script>
     (function () {
       const section = document.getElementById('projects');
       const pin = document.getElementById('vp-pin');
       const left = document.getElementById('vp-col-left');
       const right = document.getElementById('vp-col-right');
-      if (!section || !pin) return;
+      if (!section || !pin || section.hidden) return;
 
       // Flip cards
       section.querySelectorAll('.vp-card').forEach(card => {

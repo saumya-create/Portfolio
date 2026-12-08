@@ -32,8 +32,14 @@ export function initScrollExpandMedia() {
     // Fully expanded size matching the image aspect ratio (1024 / 546)
     const maxWByViewport = window.innerWidth * 0.94;
     const maxWByHeight = (window.innerHeight * 0.86) * ASPECT_RATIO;
-    const endW = Math.min(maxWByViewport, maxWByHeight);
-    const endH = endW / ASPECT_RATIO;
+    let endW = Math.min(maxWByViewport, maxWByHeight);
+    let endH = endW / ASPECT_RATIO;
+    // Portrait screens (phones, tablets): the wide frame would be too short to hold the
+    // About copy, so the card grows taller instead (the image is object-cover and just crops).
+    if (window.innerHeight > window.innerWidth) {
+      endW = window.innerWidth * 0.92;
+      endH = Math.min(window.innerHeight * 0.8, Math.max(endH, 520));
+    }
 
     const currentW = startW + progress * (endW - startW);
     const currentH = startH + progress * (endH - startH);
@@ -86,7 +92,7 @@ export function initScrollExpandMedia() {
       dateTag.style.opacity = subOpacity;
     }
     if (scrollPrompt) {
-      scrollPrompt.style.transform = `translateX(${textTranslateX}vw)`;
+      // Pinned at the top of the section: it simply fades out as the card expands
       scrollPrompt.style.opacity = subOpacity;
     }
 
